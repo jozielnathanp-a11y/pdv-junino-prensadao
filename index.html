@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>PDV Prensadão — Dogão Junino</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+:root {
+  --verde: #1a7d3a;
+  --verde-esc: #0f5226;
+  --amarelo: #f5b800;
+  --amarelo-esc: #d49d00;
+  --vermelho: #d62828;
+  --bg: #faf3e0;
+  --card: #fff;
+  --texto: #1a1a1a;
+  --cinza: #888;
+  --cinza-claro: #f0f0f0;
+}
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--texto);
+  max-width: 600px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding-bottom: 20px;
+}
+
+/* HEADER */
+.header {
+  background: linear-gradient(135deg, var(--verde-esc), var(--verde));
+  color: #fff;
+  padding: 16px 16px 14px;
+  text-align: center;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 4px 12px rgba(0,0,0,.15);
+}
+.header h1 { font-size: 1.3rem; font-weight: 800; letter-spacing:.5px; }
+.header .sub { font-size: .8rem; opacity:.85; margin-top: 2px; }
+.header .evento-data { font-size:.72rem; background:rgba(255,255,255,.15); display:inline-block; padding:2px 10px; border-radius:20px; margin-top:6px; }
+
+/* TABS */
+.tabs {
+  display: flex;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  position: sticky; top: 64px; z-index: 99;
+}
+.tab-btn {
+  flex: 1;
+  padding: 12px 4px;
+  border: none;
+  background: transparent;
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--cinza);
+  cursor: pointer;
+  transition: all .2s;
+  border-bottom: 3px solid transparent;
+}
+.tab-btn.active { color: var(--verde); border-bottom-color: var(--verde); }
+.tab-btn .ico { font-size: 1.3rem; display:block; margin-bottom: 2px; }
+
+/* TAB CONTENT */
+.tab-content { display: none; padding: 14px; }
+.tab-content.active { display: block; }
+
+/* ===== PDV ===== */
+.pdv-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.produto-btn {
+  background: #fff;
+  border: 2px solid var(--cinza-claro);
+  border-radius: 14px;
+  padding: 18px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .15s;
+  user-select: none;
+}
+.produto-btn:active { transform: scale(.96); border-color: var(--verde); background: #f0fff4; }
+.produto-btn .p-ico { font-size: 2.2rem; margin-bottom: 6px; }
+.produto-btn .p-nome { font-size: .85rem; font-weight: 700; line-height: 1.2; }
+.produto-btn .p-preco { font-size: 1.15rem; font-weight: 800; color: var(--verde); margin-top: 4px; }
+.produto-btn .p-desc { font-size: .68rem; color: var(--cinza); margin-top: 2px; }
+
+/* CARRINHO */
+.carrinho-wrap {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.06);
+  overflow: hidden;
+}
+.carrinho-head {
+  background: var(--verde-esc);
+  color: #fff;
+  padding: 10px 14px;
+  font-size: .9rem;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.carrinho-head .pedido-num { font-size:.75rem; opacity:.8; }
+.carrinho-itens { min-height: 60px; }
+.carrinho-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--cinza-claro);
+  gap: 8px;
+}
+.carrinho-item:last-child { border-bottom: none; }
+.ci-nome { flex: 1; font-size: .85rem; font-weight: 600; }
+.ci-preco { font-size: .82rem; color: var(--cinza); white-space: nowrap; }
+.qty-ctrl { display: flex; align-items: center; gap: 8px; }
+.qty-btn {
+  width: 28px; height: 28px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.qty-minus { background: #ffe0e0; color: var(--vermelho); }
+.qty-plus { background: #e0f5e0; color: var(--verde); }
+.qty-val { font-size: .9rem; font-weight: 700; min-width: 18px; text-align: center; }
+.ci-remove {
+  background: none; border: none;
+  font-size: 1.1rem;
+  cursor: pointer;
+  color: var(--cinza);
+  padding: 4px;
+}
+.carrinho-vazio {
+  text-align: center;
+  padding: 30px 14px;
+  color: var(--cinza);
+  font-size: .85rem;
+}
+
+/* TOTAL + FINALIZAR */
+.carrinho-total {
+  padding: 14px;
+  background: var(--cinza-claro);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.carrinho-total .lbl { font-size: .85rem; font-weight: 600; }
+.carrinho-total .val { font-size: 1.4rem; font-weight: 800; color: var(--verde-esc); }
+.btn-finalizar {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  background: linear-gradient(135deg, var(--verde), var(--verde-esc));
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+  letter-spacing: .5px;
+}
+.btn-finalizar:active { transform: scale(.98); }
+.btn-finalizar:disabled { background: #ccc; cursor: not-allowed; }
+
+/* DESCONTO RÁPIDO */
+.desc-row {
+  display: flex; gap: 8px; margin-top: 10px;
+}
+.desc-btn {
+  flex: 1;
+  padding: 8px;
+  border: 1.5px solid var(--amarelo);
+  background: #fffbe6;
+  border-radius: 10px;
+  font-size: .78rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--amarelo-esc);
+}
+.desc-btn:active { background: var(--amarelo); color: #fff; }
+.desc-btn.active { background: var(--amarelo); color: #fff; }
+
+/* ===== CARDÁPIO / MARKETING ===== */
+.menu-hero {
+  text-align: center;
+  padding: 24px 16px 20px;
+  background: linear-gradient(135deg, var(--vermelho), #b51a1a);
+  color: #fff;
+  border-radius: 16px;
+  margin-bottom: 16px;
+}
+.menu-hero .festa { font-size: 2.5rem; }
+.menu-hero h2 { font-size: 1.4rem; font-weight: 800; margin: 6px 0; }
+.menu-hero p { font-size: .85rem; opacity: .9; }
+.menu-hero .preco-destaque {
+  display: inline-block;
+  background: var(--amarelo);
+  color: var(--verde-esc);
+  font-size: 1.6rem;
+  font-weight: 900;
+  padding: 6px 20px;
+  border-radius: 30px;
+  margin-top: 10px;
+}
+.menu-card {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.06);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.menu-card-head {
+  padding: 12px 14px;
+  font-size: .9rem;
+  font-weight: 700;
+  color: #fff;
+}
+.menu-card-head.dogao { background: var(--verde); }
+.menu-card-head.combo3 { background: var(--amarelo-esc); }
+.menu-card-head.combo4 { background: var(--vermelho); }
+.menu-card-body { padding: 14px; }
+.menu-card-body .nome { font-size: 1rem; font-weight: 800; }
+.menu-card-body .desc { font-size: .78rem; color: var(--cinza); margin: 4px 0 8px; line-height: 1.4; }
+.menu-card-body .preco { font-size: 1.3rem; font-weight: 800; color: var(--verde-esc); }
+.menu-card-body .economia { font-size: .75rem; color: var(--vermelho); font-weight: 700; margin-top: 2px; }
+.menu-footer {
+  text-align: center;
+  padding: 20px;
+  font-size: .8rem;
+  color: var(--cinza);
+}
+
+/* ===== RELATÓRIO ===== */
+.rel-card {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.06);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.rel-card h3 { font-size: .9rem; font-weight: 700; margin-bottom: 10px; color: var(--verde-esc); }
+.rel-stat { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--cinza-claro); }
+.rel-stat:last-child { border-bottom: none; }
+.rel-stat .k { font-size: .85rem; color: var(--cinza); }
+.rel-stat .v { font-size: .9rem; font-weight: 700; }
+.rel-total-box {
+  background: linear-gradient(135deg, var(--verde), var(--verde-esc));
+  color: #fff;
+  border-radius: 14px;
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+.rel-total-box .lbl { font-size: .85rem; opacity: .85; }
+.rel-total-box .val { font-size: 2rem; font-weight: 900; margin-top: 4px; }
+.rel-total-box .sub { font-size: .75rem; opacity: .7; margin-top: 4px; }
+.btn-reset {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid var(--vermelho);
+  background: #fff;
+  color: var(--vermelho);
+  font-size: .85rem;
+  font-weight: 700;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.btn-reset:active { background: var(--vermelho); color: #fff; }
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--verde-esc);
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-size: .9rem;
+  font-weight: 600;
+  z-index: 999;
+  opacity: 0;
+  transition: opacity .3s;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; }
+
+/* MODAL PEDIDO */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.6);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.show { display: flex; }
+.modal-box {
+  background: #fff;
+  border-radius: 18px;
+  width: 100%;
+  max-width: 400px;
+  overflow: hidden;
+  animation: pop .25s ease;
+}
+@keyframes pop { from { transform: scale(.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.modal-head {
+  background: var(--verde);
+  color: #fff;
+  padding: 20px;
+  text-align: center;
+}
+.modal-head .check { font-size: 2.5rem; }
+.modal-head h3 { font-size: 1.1rem; font-weight: 800; margin-top: 4px; }
+.modal-body { padding: 16px; }
+.modal-body .info { text-align: center; font-size: .85rem; color: var(--cinza); margin-bottom: 12px; }
+.modal-body .resumo {
+  background: var(--cinza-claro);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: .85rem;
+}
+.modal-body .resumo-row { display: flex; justify-content: space-between; padding: 3px 0; }
+.modal-body .resumo-total { border-top: 2px solid #ccc; margin-top: 6px; padding-top: 6px; font-weight: 800; font-size: 1rem; color: var(--verde-esc); }
+.btn-modal {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  background: var(--verde);
+  color: #fff;
+  font-size: .95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* FORMAS PAGAMENTO */
+.pag-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.pag-btn {
+  padding: 14px 4px;
+  border: 2px solid var(--cinza-claro);
+  border-radius: 12px;
+  background: #fff;
+  font-size: .78rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+.pag-btn .pag-ico { font-size: 1.5rem; display: block; margin-bottom: 4px; }
+.pag-btn.active { border-color: var(--verde); background: #f0fff4; color: var(--verde); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🌭 PRENSADÃO</h1>
+  <div class="sub">Dogão Junino — PDV & Cardápio</div>
+  <div class="evento-data">📅 Evento: 19 de Julho</div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('pdv')">
+    <span class="ico">🛒</span>Caixa
+  </button>
+  <button class="tab-btn" onclick="switchTab('menu')">
+    <span class="ico">📋</span>Cardápio
+  </button>
+  <button class="tab-btn" onclick="switchTab('rel')">
+    <span class="ico">📊</span>Relatório
+  </button>
+</div>
+
+<!-- ===== TAB PDV ===== -->
+<div class="tab-content active" id="tab-pdv">
+  <div class="pdv-grid">
+    <div class="produto-btn" onclick="addItem('dogao',1)">
+      <div class="p-ico">🌭</div>
+      <div class="p-nome">Dogão Junino</div>
+      <div class="p-preco">R$ 20</div>
+      <div class="p-desc">Individual</div>
+    </div>
+    <div class="produto-btn" onclick="addItem('combo3',1)">
+      <div class="p-ico"> Trio 🌭🌭🌭</div>
+      <div class="p-nome">Combo 3 Dogões</div>
+      <div class="p-preco">R$ 55</div>
+      <div class="p-desc">Economize R$ 5</div>
+    </div>
+    <div class="produto-btn" onclick="addItem('combo4',1)">
+      <div class="p-ico"> Quarteto 🌭🌭🌭🌭</div>
+      <div class="p-nome">Combo 4 Dogões</div>
+      <div class="p-preco">R$ 70</div>
+      <div class="p-desc">Economize R$ 10</div>
+    </div>
+    <div class="produto-btn" onclick="addItem('refri',1)">
+      <div class="p-ico">🥤</div>
+      <div class="p-nome">Refrigerante</div>
+      <div class="p-preco">R$ 7</div>
+      <div class="p-desc">Lata 350ml</div>
+    </div>
+    <div class="produto-btn" onclick="addItem('agua',1)">
+      <div class="p-ico">💧</div>
+      <div class="p-nome">Água</div>
+      <div class="p-preco">R$ 4</div>
+      <div class="p-desc">500ml</div>
+    </div>
+    <div class="produto-btn" onclick="addItem('quentao',1)">
+      <div class="p-ico">🍵</div>
+      <div class="p-nome">Quentão</div>
+      <div class="p-preco">R$ 8</div>
+      <div class="p-desc">Copo junino</div>
+    </div>
+  </div>
+
+  <div class="desc-row">
+    <button class="desc-btn" onclick="setDesconto(0)" id="desc-0">Sem desc.</button>
+    <button class="desc-btn" onclick="setDesconto(5)" id="desc-5">-R$ 5</button>
+    <button class="desc-btn" onclick="setDesconto(10)" id="desc-10">-R$ 10</button>
+    <button class="desc-btn" onclick="setDesconto('custom')" id="desc-c">Outro</button>
+  </div>
+
+  <div class="carrinho-wrap" style="margin-top:14px">
+    <div class="carrinho-head">
+      <span>🛒 Pedido Atual</span>
+      <span class="pedido-num" id="pedido-num">Pedido #1</span>
+    </div>
+    <div class="carrinho-itens" id="carrinho-itens">
+      <div class="carrinho-vazio">Nenhum item adicionado<br> toque nos produtos acima 👆</div>
+    </div>
+    <div class="carrinho-total">
+      <span class="lbl">Total</span>
+      <span class="val" id="carrinho-total">R$ 0,00</span>
+    </div>
+  </div>
+
+  <button class="btn-finalizar" id="btn-finalizar" disabled onclick="abrirPagamento()">
+    Finalizar Pedido
+  </button>
+</div>
+
+<!-- ===== TAB CARDÁPIO ===== -->
+<div class="tab-content" id="tab-menu">
+  <div class="menu-hero">
+    <div class="festa">🎉🌽🔥</div>
+    <h2>DOGÃO JUNINO</h2>
+    <p>O melhor dogão do Prensadão agora no São João!</p>
+    <div class="preco-destaque">R$ 20,00</div>
+  </div>
+
+  <div class="menu-card">
+    <div class="menu-card-head dogao">🌭 INDIVIDUAL</div>
+    <div class="menu-card-body">
+      <div class="nome">Dogão Junino</div>
+      <div class="desc">Pão, salsicha, molho da casa, queijo, batata palha, milho, ervilha e finalização especial junina.</div>
+      <div class="preco">R$ 20,00</div>
+    </div>
+  </div>
+
+  <div class="menu-card">
+    <div class="menu-card-head combo3">👪 COMBO FAMÍLIA</div>
+    <div class="menu-card-body">
+      <div class="nome">Combo 3 Dogões</div>
+      <div class="desc">3 dogões juninos completos. Ideal pra família ou grupo de amigos!</div>
+      <div class="preco">R$ 55,00</div>
+      <div class="economia">💰 Economize R$ 5,00</div>
+    </div>
+  </div>
+
+  <div class="menu-card">
+    <div class="menu-card-head combo4">🎉 COMBO GRUPÃO</div>
+    <div class="menu-card-body">
+      <div class="nome">Combo 4 Dogões</div>
+      <div class="desc">4 dogões juninos completos. O melhor custo-benefício pra turma toda!</div>
+      <div class="preco">R$ 70,00</div>
+      <div class="economia">💰 Economize R$ 10,00</div>
+    </div>
+  </div>
+
+  <div class="menu-card">
+    <div class="menu-card-head" style="background:#555">🥤 BEBIDAS</div>
+    <div class="menu-card-body">
+      <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:.85rem"><span>🥤 Refrigerante Lata</span> <strong>R$ 7,00</strong></div>
+      <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:.85rem"><span>💧 Água 500ml</span> <strong>R$ 4,00</strong></div>
+      <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:.85rem"><span>🍵 Quentão (copo)</span> <strong>R$ 8,00</strong></div>
+    </div>
+  </div>
+
+  <div class="menu-footer">
+    🌭 PRENSADÃO — Guarapuava/PR<br>
+    Sabor que apronta! 🔥
+  </div>
+</div>
+
+<!-- ===== TAB RELATÓRIO ===== -->
+<div class="tab-content" id="tab-rel">
+  <div class="rel-total-box">
+    <div class="lbl">Faturamento Total</div>
+    <div class="val" id="rel-faturamento">R$ 0,00</div>
+    <div class="sub" id="rel-pedidos-count">0 pedidos</div>
+  </div>
+
+  <div class="rel-card">
+    <h3>📊 Vendas por Produto</h3>
+    <div id="rel-produtos">
+      <div style="text-align:center;color:var(--cinza);font-size:.85rem;padding:10px">Nenhuma venda registrada ainda</div>
+    </div>
+  </div>
+
+  <div class="rel-card">
+    <h3>💳 Formas de Pagamento</h3>
+    <div id="rel-pagamentos">
+      <div style="text-align:center;color:var(--cinza);font-size:.85rem;padding:10px">Sem dados ainda</div>
+    </div>
+  </div>
+
+  <div class="rel-card">
+    <h3>📈 Ticket Médio</h3>
+    <div id="rel-ticket" style="font-size:1.5rem;font-weight:800;color:var(--verde-esc);text-align:center;padding:6px">R$ 0,00</div>
+  </div>
+
+  <button class="btn-reset" onclick="resetVendas()">🗑️ Zerar Vendas do Dia</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL PAGAMENTO -->
+<div class="modal-overlay" id="modal-pag">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="check">💳</div>
+      <h3>Forma de Pagamento</h3>
+    </div>
+    <div class="modal-body">
+      <div class="pag-grid">
+        <div class="pag-btn" onclick="selectPag('pix')" id="pag-pix">
+          <span class="pag-ico">📱</span>PIX
+        </div>
+        <div class="pag-btn" onclick="selectPag('dinheiro')" id="pag-dinheiro">
+          <span class="pag-ico">💵</span>Dinheiro
+        </div>
+        <div class="pag-btn" onclick="selectPag('cartao')" id="pag-cartao">
+          <span class="pag-ico">💳</span>Cartão
+        </div>
+      </div>
+      <div class="resumo" id="modal-resumo"></div>
+      <div style="height:12px"></div>
+      <button class="btn-modal" id="btn-confirmar" disabled onclick="confirmarPedido()">
+        ✅ Confirmar Venda
+      </button>
+      <div style="height:8px"></div>
+      <button class="btn-modal" style="background:#ccc;color:#333" onclick="fecharModal()">
+        Cancelar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DESCONTO CUSTOM -->
+<div class="modal-overlay" id="modal-desc">
+  <div class="modal-box">
+    <div class="modal-head" style="background:var(--amarelo-esc)">
+      <div class="check">💰</div>
+      <h3>Desconto Personalizado</h3>
+    </div>
+    <div class="modal-body">
+      <input type="number" id="desc-custom-input" placeholder="Valor do desconto (R$)" 
+        style="width:100%;padding:14px;font-size:1.1rem;border:2px solid var(--cinza-claro);border-radius:12px;outline:none;text-align:center" 
+        onfocus="this.style.borderColor='var(--verde)'" onblur="this.style.borderColor='var(--cinza-claro)'">
+      <div style="height:12px"></div>
+      <button class="btn-modal" style="background:var(--amarelo-esc)" onclick="aplicarDescCustom()">
+        Aplicar Desconto
+      </button>
+      <div style="height:8px"></div>
+      <button class="btn-modal" style="background:#ccc;color:#333" onclick="document.getElementById('modal-desc').classList.remove('show')">
+        Cancelar
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== PRODUTOS =====
+const PRODUTOS = {
+  dogao:   { nome:'Dogão Junino', preco:20, ico:'🌭' },
+  combo3:  { nome:'Combo 3 Dogões', preco:55, ico:'🌭' },
+  combo4:  { nome:'Combo 4 Dogões', preco:70, ico:'🌭' },
+  refri:   { nome:'Refrigerante', preco:7, ico:'🥤' },
+  agua:    { nome:'Água', preco:4, ico:'💧' },
+  quentao: { nome:'Quentão', preco:8, ico:'🍵' }
+};
+
+// ===== ESTADO =====
+let carrinho = {};
+let desconto = 0;
+let pedidoNum = 1;
+let pagSelecionado = null;
+let vendas = carregarVendas();
+
+// ===== STORAGE =====
+function carregarVendas() {
+  try { return JSON.parse(localStorage.getItem('pdv_vendas')) || []; }
+  catch(e) { return []; }
+}
+function salvarVendas() {
+  localStorage.setItem('pdv_vendas', JSON.stringify(vendas));
+  localStorage.setItem('pdv_pedido_num', String(pedidoNum));
+}
+function carregarPedidoNum() {
+  let n = parseInt(localStorage.getItem('pdv_pedido_num')) || 1;
+  pedidoNum = n;
+  document.getElementById('pedido-num').textContent = 'Pedido #' + pedidoNum;
+}
+
+// ===== TABS =====
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    b.classList.toggle('active', (tab==='pdv'&&i===0)||(tab==='menu'&&i===1)||(tab==='rel'&&i===2));
+  });
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  if (tab==='rel') atualizarRelatorio();
+}
+
+// ===== CARRINHO =====
+function addItem(id, qty) {
+  if (!carrinho[id]) carrinho[id] = 0;
+  carrinho[id] += qty;
+  renderCarrinho();
+  showToast('+ ' + PRODUTOS[id].nome);
+}
+function removeItem(id) {
+  delete carrinho[id];
+  renderCarrinho();
+}
+function changeQty(id, delta) {
+  if (!carrinho[id]) return;
+  carrinho[id] += delta;
+  if (carrinho[id] <= 0) delete carrinho[id];
+  renderCarrinho();
+}
+function calcSubtotal() {
+  let s = 0;
+  for (let id in carrinho) s += PRODUTOS[id].preco * carrinho[id];
+  return s;
+}
+function calcTotal() {
+  return Math.max(0, calcSubtotal() - desconto);
+}
+
+function renderCarrinho() {
+  let container = document.getElementById('carrinho-itens');
+  let ids = Object.keys(carrinho);
+  if (ids.length === 0) {
+    container.innerHTML = '<div class="carrinho-vazio">Nenhum item adicionado<br> toque nos produtos acima 👆</div>';
+    document.getElementById('btn-finalizar').disabled = true;
+    document.getElementById('carrinho-total').textContent = 'R$ 0,00';
+    return;
+  }
+  let html = '';
+  for (let id of ids) {
+    let p = PRODUTOS[id];
+    html += '<div class="carrinho-item">' +
+      '<div class="qty-ctrl">' +
+        '<button class="qty-btn qty-minus" onclick="changeQty(\''+id+'\',-1)">−</button>' +
+        '<span class="qty-val">'+carrinho[id]+'</span>' +
+        '<button class="qty-btn qty-plus" onclick="changeQty(\''+id+'\',1)">+</button>' +
+      '</div>' +
+      '<div class="ci-nome">'+p.ico+' '+p.nome+'</div>' +
+      '<div class="ci-preco">R$ '+(p.preco*carrinho[id]).toFixed(2).replace('.',',')+'</div>' +
+      '<button class="ci-remove" onclick="removeItem(\''+id+'\')">🗑️</button>' +
+    '</div>';
+  }
+  container.innerHTML = html;
+  let total = calcTotal();
+  let sub = calcSubtotal();
+  if (desconto > 0) {
+    document.getElementById('carrinho-total').innerHTML = 
+      '<div style="text-align:right">' +
+      '<div style="font-size:.7rem;color:var(--cinza);text-decoration:line-through">R$ '+sub.toFixed(2).replace('.',',')+'</div>' +
+      '<div>R$ '+total.toFixed(2).replace('.',',')+'</div></div>';
+  } else {
+    document.getElementById('carrinho-total').textContent = 'R$ ' + total.toFixed(2).replace('.',',');
+  }
+  document.getElementById('btn-finalizar').disabled = false;
+}
+
+// ===== DESCONTO =====
+function setDesconto(val) {
+  document.querySelectorAll('.desc-btn').forEach(b => b.classList.remove('active'));
+  if (val === 'custom') {
+    document.getElementById('modal-desc').classList.add('show');
+    document.getElementById('desc-custom-input').focus();
+    return;
+  }
+  desconto = val;
+  if (val === 0) document.getElementById('desc-0').classList.add('active');
+  if (val === 5) document.getElementById('desc-5').classList.add('active');
+  if (val === 10) document.getElementById('desc-10').classList.add('active');
+  renderCarrinho();
+}
+function aplicarDescCustom() {
+  let v = parseFloat(document.getElementById('desc-custom-input').value) || 0;
+  desconto = v;
+  document.getElementById('modal-desc').classList.remove('show');
+  document.getElementById('desc-custom-input').value = '';
+  document.getElementById('desc-c').classList.add('active');
+  renderCarrinho();
+  showToast('Desconto de R$ ' + v.toFixed(2).replace('.',',') + ' aplicado');
+}
+
+// ===== PAGAMENTO =====
+function abrirPagamento() {
+  if (Object.keys(carrinho).length === 0) return;
+  pagSelecionado = null;
+  document.querySelectorAll('.pag-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-confirmar').disabled = true;
+  let sub = calcSubtotal();
+  let total = calcTotal();
+  let resumoHtml = '';
+  for (let id in carrinho) {
+    let p = PRODUTOS[id];
+    resumoHtml += '<div class="resumo-row"><span>'+p.ico+' '+p.nome+' x'+carrinho[id]+'</span><span>R$ '+(p.preco*carrinho[id]).toFixed(2).replace('.',',')+'</span></div>';
+  }
+  if (desconto > 0) {
+    resumoHtml += '<div class="resumo-row" style="color:var(--vermelho)"><span>Desconto</span><span>- R$ '+desconto.toFixed(2).replace('.',',')+'</span></div>';
+  }
+  resumoHtml += '<div class="resumo-row resumo-total"><span>TOTAL</span><span>R$ '+total.toFixed(2).replace('.',',')+'</span></div>';
+  document.getElementById('modal-resumo').innerHTML = resumoHtml;
+  document.getElementById('modal-pag').classList.add('show');
+}
+function selectPag(tipo) {
+  pagSelecionado = tipo;
+  document.querySelectorAll('.pag-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('pag-'+tipo).classList.add('active');
+  document.getElementById('btn-confirmar').disabled = false;
+}
+function fecharModal() {
+  document.getElementById('modal-pag').classList.remove('show');
+}
+function confirmarPedido() {
+  if (!pagSelecionado) return;
+  let total = calcTotal();
+  let itens = {};
+  for (let id in carrinho) itens[id] = carrinho[id];
+  vendas.push({
+    num: pedidoNum,
+    itens: itens,
+    subtotal: calcSubtotal(),
+    desconto: desconto,
+    total: total,
+    pagamento: pagSelecionado,
+    hora: new Date().toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'})
+  });
+  pedidoNum++;
+  salvarVendas();
+  carrinho = {};
+  desconto = 0;
+  document.querySelectorAll('.desc-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('desc-0').classList.add('active');
+  setDesconto(0);
+  document.getElementById('modal-pag').classList.remove('show');
+  document.getElementById('pedido-num').textContent = 'Pedido #' + pedidoNum;
+  renderCarrinho();
+  showToast('✅ Venda registrada!');
+}
+
+// ===== RELATÓRIO =====
+function atualizarRelatorio() {
+  let fat = vendas.reduce((s,v) => s+v.total, 0);
+  document.getElementById('rel-faturamento').textContent = 'R$ ' + fat.toFixed(2).replace('.',',');
+  document.getElementById('rel-pedidos-count').textContent = vendas.length + ' pedido' + (vendas.length!==1?'s':'');
+
+  // por produto
+  let prodCount = {};
+  let prodReceita = {};
+  for (let v of vendas) {
+    for (let id in v.itens) {
+      prodCount[id] = (prodCount[id]||0) + v.itens[id];
+      prodReceita[id] = (prodReceita[id]||0) + PRODUTOS[id].preco * v.itens[id];
+    }
+  }
+  let prodHtml = '';
+  let prodIds = Object.keys(prodCount);
+  if (prodIds.length === 0) {
+    prodHtml = '<div style="text-align:center;color:var(--cinza);font-size:.85rem;padding:10px">Nenhuma venda registrada ainda</div>';
+  } else {
+    for (let id of prodIds) {
+      prodHtml += '<div class="rel-stat"><span class="k">'+PRODUTOS[id].ico+' '+PRODUTOS[id].nome+'</span><span class="v">'+prodCount[id]+'x — R$ '+prodReceita[id].toFixed(2).replace('.',',')+'</span></div>';
+    }
+  }
+  document.getElementById('rel-produtos').innerHTML = prodHtml;
+
+  // pagamentos
+  let pagCount = {pix:0, dinheiro:0, cartao:0};
+  let pagVal = {pix:0, dinheiro:0, cartao:0};
+  for (let v of vendas) { pagCount[v.pagamento]++; pagVal[v.pagamento]+=v.total; }
+  let pagHtml = '';
+  let hasPag = false;
+  for (let p of [['pix','📱 PIX'],['dinheiro','💵 Dinheiro'],['cartao','💳 Cartão']]) {
+    if (pagCount[p[0]] > 0) {
+      hasPag = true;
+      pagHtml += '<div class="rel-stat"><span class="k">'+p[1]+'</span><span class="v">'+pagCount[p[0]]+'x — R$ '+pagVal[p[0]].toFixed(2).replace('.',',')+'</span></div>';
+    }
+  }
+  if (!hasPag) pagHtml = '<div style="text-align:center;color:var(--cinza);font-size:.85rem;padding:10px">Sem dados ainda</div>';
+  document.getElementById('rel-pagamentos').innerHTML = pagHtml;
+
+  // ticket médio
+  let ticket = vendas.length > 0 ? fat / vendas.length : 0;
+  document.getElementById('rel-ticket').textContent = 'R$ ' + ticket.toFixed(2).replace('.',',');
+}
+
+function resetVendas() {
+  if (confirm('Tem certeza que deseja zerar TODAS as vendas? Isso não pode ser desfeito.')) {
+    vendas = [];
+    pedidoNum = 1;
+    salvarVendas();
+    document.getElementById('pedido-num').textContent = 'Pedido #1';
+    atualizarRelatorio();
+    showToast('Vendas zeradas');
+  }
+}
+
+// ===== TOAST =====
+let toastTimer;
+function showToast(msg) {
+  let t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ===== INIT =====
+carregarPedidoNum();
+setDesconto(0);
+</script>
+
+</body>
+</html>
